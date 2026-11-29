@@ -75,7 +75,7 @@ class ActivityPub::Activity::Create < ActivityPub::Activity
       attach_counts(@status)
 
       # 「荒らし共栄圏」を名乗る集団によるスパム大量送信（Fediverse 規模の騒動）への
-      # 対抗として導入し、実効があった防御。騒動の再燃に備えて休眠状態で残している。
+      # 対抗として導入し、実効があった防御。騒動が落ち着いたあとも続けている。
       # 条件は like_a_spam? を参照（リモート かつ フォロワー0 かつ メンション4件以上）。
       if like_a_spam?
         # 無言で捨てると、誤爆にも次の波の発動にも気づけない。平常時は出力ゼロの想定。
