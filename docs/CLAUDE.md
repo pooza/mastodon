@@ -67,7 +67,7 @@ upstream (tag) → merge/<版>/bshockdon → merge/<版>/curesta
 | `Account::DEFAULT_FIELDS_SIZE` | 10 | 4 |
 | `Account::DISPLAY_NAME_LENGTH_LIMIT` | 60 | 40 |
 | `Account::NOTE_LENGTH_LIMIT` | 3000 | 500 |
-| `TagFeed::LIMIT_PER_MODE` | 100 | 4 |
+| `TagFeed::LIMIT_PER_MODE` | 64 | 4 |
 | `PollOptionsValidator::MAX_OPTIONS` | 10 | 4 |
 | `StatusLengthValidator::MAX_CHARS` | ENV 既定 3000 | 500 |
 
@@ -94,7 +94,7 @@ upstream (tag) → merge/<版>/bshockdon → merge/<版>/curesta
 ⚠ **spec/fork は PostgreSQL が要る。** 手元で DB を上げられないときは上表の定数を `grep` で
 確認しておけば巻き戻りの大半は捕まる（本走は Fork CI が回す）。
 
-**ガードを足す判断基準は「消えても平常時は誰も困らないか」。**困らないものほど危ない。休眠中の
+**ガードを足す判断基準は「消えても平常時は誰も困らないか」。**困らないものほど危ない。普段は発動しない
 防御（スパムフィルタ）や、サーバー・WebUI で対になっている値は、落ちても平常運転では誰も気づかず、
 必要になった瞬間に初めて効いていないと分かる。
 
@@ -107,8 +107,8 @@ upstream (tag) → merge/<版>/bshockdon → merge/<版>/curesta
 
 | 改変 | 目的 | 扱い |
 | --- | --- | --- |
-| 上限値の拡張（投稿3000字・表示名60・bio 3000・補足情報10・投票10択・タグ列100） | 運用方針 | **守る**（spec/fork がガード） |
-| 受信スパムフィルタ `like_a_spam?`（[create.rb](../app/lib/activitypub/activity/create.rb)） | 2024/2 の「荒らし共栄圏」を名乗る集団によるスパム大量送信への対抗。**実効があった防御を、再燃に備えて休眠状態で残している** | **守る**（同上） |
+| 上限値の拡張（投稿3000字・表示名60・bio 3000・補足情報10・投票10択・タグ列64） | 運用方針 | **守る**（spec/fork がガード） |
+| 受信スパムフィルタ `like_a_spam?`（[create.rb](../app/lib/activitypub/activity/create.rb)） | 2024/2 の「荒らし共栄圏」を名乗る集団によるスパム大量送信への対抗。**実効があった防御を、騒動が落ち着いたあとも続けている** | **守る**（同上） |
 | アナモルフィック動画の SAR 対応（#923） | サムネ・プレーヤー枠の縦伸び修正 | **守る**（同上） |
 | Rack::Attack の safelist（localhost / `MY_NETWORKS`） | **モロヘイヤが同一ホストから叩くため。**本体のレートリミットに引っかからないようにする意図的な緩和 | **守る** |
 | プール既定値 20（puma / sidekiq / DB / Redis / streaming） | 性能調整。**5 系統すべて 20 で揃える**（かつて puma と Redis だけ 40 でずれていた）。⚠ `.env.production` に `MAX_THREADS` が無い環境では**この既定値がそのまま効く**（dev25 の puma 起動ログが `Max threads: 20` で確認済み） | 守る。ずれを見たら揃える |
