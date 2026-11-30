@@ -123,7 +123,9 @@ jobs:
             themes = YAML.load_file("config/themes.yml")
             entries = JSON.parse(File.read("public/packs/.vite/manifest.json"))
 
-            missing = themes.reject do |_name, path|
+            # 5.0 で値が「パス文字列」から「path + colors」に変わった。4.7 系も同じ定義で検査するので両方読む。
+            missing = themes.reject do |_name, theme|
+              path = theme.is_a?(Hash) ? theme.fetch("path") : theme
               entry = entries.find { |key, _| key.end_with?(path) }&.last
               entry && [entry["file"], *entry["css"]].compact.any? { |f| f.end_with?(".css") && File.exist?(File.join("public/packs", f)) }
             end
