@@ -31,7 +31,19 @@ module Extractor
   # xmpp: and magnet: URIs are handled by separate small extractors
   # below.
   def extract_urls_with_indices(text, options = {})
-    UTS58.extract_urls_with_indices(text, options.merge({ extract_url_without_protocol: false }))
+    UTS58.extract_urls_with_indices(cut_at_cjk_punctuation(text), options.merge({ extract_url_without_protocol: false }))
+  end
+
+  # フォーク独自（pooza/mastodon#1024）: 全角の句読点・括弧で URL を打ち切る。
+  # UTS #58 は「、」などを後ろに文字が続けばリンクを続ける記号として扱うため、
+  # 空白を挟まない日本語の文が URL に取り込まれる。同じ長さの空白に置き換えてから
+  # 切り出すので、indices はそのまま元の文字列の位置を指す。かな・漢字と「・」は対象外。
+  CJK_URL_TERMINATORS = /[\u3000-\u3004\u3008-\u3011\u3014-\u301F\uFF01-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF40\uFF5B-\uFF64]/
+
+  def cut_at_cjk_punctuation(text)
+    return text unless text.is_a?(String) && CJK_URL_TERMINATORS.match?(text)
+
+    text.gsub(CJK_URL_TERMINATORS, ' ')
   end
 
   def remove_overlapping_entities(entities)
