@@ -17,7 +17,8 @@ class UserSettings
   setting :default_privacy, default: nil, in: %w(public unlisted private)
   setting :default_quote_policy, default: 'public', in: %w(public followers nobody)
   setting :email_subscriptions, default: false
-  setting :display_own_boosts, default: false
+  # fork: 4.7 までと同じく、自分のブーストを自分のホームに出す（上流の既定は false）
+  setting :display_own_boosts, default: true
   setting :display_own_posts, default: true
 
   setting_inverse_alias :indexable, :noindex
