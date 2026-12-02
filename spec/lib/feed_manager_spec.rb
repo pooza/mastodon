@@ -280,8 +280,10 @@ RSpec.describe FeedManager do
       expect(subject.push_to_home(user.account, reply)).to be false
     end
 
-    it 'does not save a status to home when user has display_own_boosts on standard setting (disabled)' do
+    # fork: 既定は表示（4.7 までと同じ）なので、無効にした場合として確かめる
+    it 'does not save a status to home when user has display_own_boosts disabled' do
       user = Fabricate(:user)
+      user.settings['display_own_boosts'] = false
       status = Fabricate(:status, text: 'Hello world', account: alice)
       reblog = Fabricate(:status, reblog: status, account: user.account)
 
@@ -542,6 +544,7 @@ RSpec.describe FeedManager do
       status = Fabricate(:status, reblog: reblog, account: account)
       subject.push_to_home(account, status)
       account.user.settings['display_own_posts'] = false
+      account.user.settings['display_own_boosts'] = false # fork: 既定が表示なので、外したときとして確かめる
 
       subject.unmerge_from_own_home(account, true, true)
 
