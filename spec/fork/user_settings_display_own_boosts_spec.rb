@@ -13,10 +13,12 @@ RSpec.describe UserSettings do
     expect(described_class.new({})['display_own_posts']).to be true
   end
 
+  # 文言は curesta で言い換える（キュア！・リキュア！）ので、訳があることだけを見る
   it '設定の項目名に ja の訳がある' do
     I18n.with_locale(:ja) do
-      expect(I18n.t('simple_form.labels.defaults.setting_display_own_boosts')).to eq '自分のブーストをホームに表示する'
-      expect(I18n.t('simple_form.labels.defaults.setting_display_own_posts')).to eq '自分の投稿をホームに表示する'
+      %w(setting_display_own_boosts setting_display_own_posts).each do |key|
+        expect(I18n.t("simple_form.labels.defaults.#{key}", default: nil)).to end_with 'ホームに表示する'
+      end
     end
   end
 end
