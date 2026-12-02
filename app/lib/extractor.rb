@@ -38,7 +38,7 @@ module Extractor
   # UTS #58 は「、」などを後ろに文字が続けばリンクを続ける記号として扱うため、
   # 空白を挟まない日本語の文が URL に取り込まれる。同じ長さの空白に置き換えてから
   # 切り出すので、indices はそのまま元の文字列の位置を指す。かな・漢字と「・」は対象外。
-  CJK_URL_TERMINATORS = /[　-〄〈-】〔-〟！-／：-＠［-｀｛-､]/
+  CJK_URL_TERMINATORS = /[\u3000-\u3004\u3008-\u3011\u3014-\u301F\uFF01-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF40\uFF5B-\uFF64]/
 
   def cut_at_cjk_punctuation(text)
     return text unless text.is_a?(String) && CJK_URL_TERMINATORS.match?(text)
