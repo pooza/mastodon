@@ -4,12 +4,22 @@ import { HASHTAG_REGEX } from '@/mastodon/utils/hashtags';
 
 const extractor = new Extractor();
 
+// フォーク独自（pooza/mastodon#1024）: 全角の句読点・括弧で URL を打ち切る。
+// サーバー側 app/lib/extractor.rb の CJK_URL_TERMINATORS と同じ範囲にそろえること
+// （ずれると投稿欄の文字数とサーバーの検証が食い違う）。どれも 1 文字＝1 code unit
+// なので、同じ長さの空白に置き換えても indices は元の文字列の位置を指す。
+const CJK_URL_TERMINATORS =
+  /[\u3000-\u3004\u3008-\u3011\u3014-\u301F\uFF01-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF40\uFF5B-\uFF64]/g;
+
 // Replaces every URL uts58 finds in `text` with `replacement`. Walks
 // the entities back-to-front so earlier indices stay valid.
 export function replaceUrls(text: string, replacement = '') {
-  const entities = extractUrlsWithIndices(text, {
-    extractUrlsWithoutProtocol: false,
-  });
+  const entities = extractUrlsWithIndices(
+    text.replace(CJK_URL_TERMINATORS, ' '),
+    {
+      extractUrlsWithoutProtocol: false,
+    },
+  );
   let out = text;
 
   // TODO: when the UTS58 gem supports not extracting schemaless URLs

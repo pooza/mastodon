@@ -4,6 +4,22 @@ import { extractMentionsWithIndices } from './url_regex';
 const URL_PLACEHOLDER = 'xxxxxxxxxxxxxxxxxxxxxxx'; // 23 chars
 
 describe('countableText', () => {
+  // #1024 フォーク独自: サーバー（spec/fork/extractor_cjk_punctuation_spec.rb）とそろえる
+  test('stops a URL at Japanese punctuation', () => {
+    expect(countableText('https://youtu.be/abc?si=x、次')).toBe(
+      `${URL_PLACEHOLDER}、次`,
+    );
+    expect(countableText('（https://example.com/a）です')).toBe(
+      `（${URL_PLACEHOLDER}）です`,
+    );
+  });
+
+  test('keeps kana in a URL path', () => {
+    expect(countableText('https://ja.wikipedia.org/wiki/プリキュア')).toBe(
+      URL_PLACEHOLDER,
+    );
+  });
+
   test('passes plain text through unchanged', () => {
     expect(countableText('hello world')).toBe('hello world');
   });
