@@ -5740,16 +5740,23 @@ noscript {
     transition: all 100ms ease-in;
     transition-property: background-color, color;
 
+    // フォーク: 幅広のカスタム絵文字を比率どおりに出す（#1029・#1020 と同じ考え方）。
+    // 上流は 16×16 の枠に収めるので、横長の絵文字が 16px の幅まで縮む。
+    // 高さだけ固定して幅を画像の比率に任せ、横長すぎるものは 4 倍で止める。
+    // 読み込み中（中身の無い span）でも枠が潰れないよう、最小幅は 16px を残す。
     &__emoji {
       display: block;
       margin: 3px 0;
-      width: 16px;
+      width: auto;
+      min-width: 16px;
+      max-width: 64px;
       height: 16px;
 
       img {
         display: block;
         margin: 0;
-        width: 100%;
+        width: auto;
+        max-width: 100%;
         height: 100%;
         min-width: auto;
         min-height: auto;
