@@ -87,17 +87,16 @@ upstream (tag) → merge/<版>/bshockdon → merge/<版>/curesta
 
 ⚠ 4.7 では併せて `@use 'mastodon/theme/economy'` → `@use 'mastodon/tokens/theme/economy'` のパス修正が必要だった。スクリプトは `mastodon/theme/` の残存も報告する。
 
-### タグセットドロップダウンのミラー（#905）
+### 実況タグセットのミラー（#905・#989）
 
-[tagset_dropdown.tsx](../../../app/javascript/mastodon/features/compose/components/tagset_dropdown.tsx) は upstream の `language_dropdown.tsx` の薄い並行実装。**版上げのたびに language_dropdown の差分をそのまま当てる**:
+[tagset.tsx](../../../app/javascript/mastodon/features/compose/components/tagset.tsx) は、5.0 の新 UI の投稿欄で upstream の `components/language.tsx`（`LanguageButton`）と同じ並びに置き、一覧は設定メニューと同じ `Menu` 部品で組んでいる。**版上げのたびに、この 2 つの差分を見て同じ変更を写す**:
 
 ```bash
-git diff <前タグ> <新タグ> -- app/javascript/mastodon/features/compose/components/language_dropdown.tsx
+git diff <前タグ> <新タグ> -- app/javascript/mastodon/features/compose/components/language.tsx app/javascript/mastodon/features/compose/components/settings.tsx app/javascript/mastodon/components/menu/
 ```
 
-4.7 では react-overlays → `components/popover`（floating-ui）への移行がここに該当した（`Overlay`→`Popover`、`useRef`→`useState` の参照渡し、`placement` state の撤去）。
-
-⚠ このファイルは curesta / delmulin にしか無い。bshockdon では差分が出ないので飛ばしてよい。
+- 投稿欄への配置（`features/compose/form.tsx`）・投稿メニューの「削除してタグづけ」（`components/status/hooks.ts`）・ナビの links.json の区画（`features/navigation_panel/index.tsx`）の差し込みは [spec/fork/new_ui_fork_guard_spec.rb](../../../spec/fork/new_ui_fork_guard_spec.rb) が見る（#1030）。マージで消えたら CI が落ちる
+- 4.7 までの旧 UI 版 `tagset_dropdown.tsx`（`language_dropdown.tsx` のミラー）は #1030 で撤去した
 
 ### 用語ポリシーの再適用
 
