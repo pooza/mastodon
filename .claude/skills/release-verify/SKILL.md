@@ -1,6 +1,6 @@
 ---
 name: release-verify
-description: pooza/mastodon を 6 台（本番 shallu/gomander/zugoga・ステージング dev24/25/26）へ適用したあと、本当に当たっているかを外形から確かめる。ブランチ・マイグレーション・アセット到達性・CSP 実効ヘッダ・テーマ CSS の後勝ちまで。版上げの検証や「デプロイできてる？」の確認に使う。
+description: pooza/mastodon を 6 台（本番 shallu/gomander/zugoga・ステージング dev24/25/26）へ適用したあと、本当に当たっているかを外形から確かめる。ブランチ・マイグレーション・アセット到達性・CSP 実効ヘッダ・テーマカラーの配信まで。版上げの検証や「デプロイできてる？」の確認に使う。
 ---
 
 # 版上げの検証（適用後の外形）
@@ -59,15 +59,19 @@ Material Symbols（スタートメニューのアイコン）は `fonts.googleap
 
 ⚠ `style-src`（スタイルシート）と `font-src`（フォント本体）は**別のホスト**なので、両方見ないと片方だけ落ちた状態を見逃す。
 
-## 3. テーマ CSS の後勝ち
+## 3. テーマカラー（#1005）
 
-ビルド後、テーマが実際に効いているかを生成 CSS で確認する。**後勝ちの上書きなので最後の値を見る:**
+5.0 から独自テーマは別テーマではなく、default テーマの「テーマカラー」になった（4.7 までの `themes/<テーマ>.css` の後勝ちの確認は不要）。外から 2 点を見る:
 
 ```bash
-grep -o '\-\-color-grey-100:[^;]*' public/packs/assets/themes/<テーマ>-*.css | tail -1
+d=mstdn.b-shock.org   # precure.ml / mstdn.delmulin.com、ステージングは各 st ドメイン
+curl -s https://$d/about | grep -o 'data-theme-color="[^"]*"'      # サイト既定の色。bshock / cure-lime / daidai-orange のはず
+css=$(curl -s https://$d/about | grep -oE '/packs/assets/themes/default-[^"]+\.css' | head -1)
+curl -s https://$d$css | grep -o '\[data-theme-color=[^]]*\]' | sort -u   # 13 行: 独自 9 色と上流の lime / pink / orange / cyan（indigo は既定なので出ない）
 ```
 
-default テーマと同じ値なら適用されていない。テーマ名は `config/themes.yml` の登録から取る。
+- 独自色の定義（`tokens/theme/_fork_colors.scss`）は 3 ブランチで同じなので、どの台の CSS にも 9 色すべてが入る。どの色を選べるかは各ブランチの `config/themes.yml` の `colors` で決まる
+- ⚠ サイト既定が上流の `indigo` に戻っていたら、`Setting.theme_color` か `themes.yml` の `colors` が巻き戻っている。配線は [spec/fork/theme_colors_guard_spec.rb](../../../spec/fork/theme_colors_guard_spec.rb) が見る
 
 ## 4. instance ブランチへ戻したあとの CI
 
