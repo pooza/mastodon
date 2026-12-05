@@ -176,6 +176,9 @@ module Mastodon::CLI
       unattended. The URL is a credential in itself and is never echoed.
       Nothing is posted in dry-run mode, where the drafts are printed instead
       so that the wording can be checked first.
+
+      If any emoji fails to be copied, the command exits with status 1 after
+      the report and the announcement, which covers only what was copied.
     LONG_DESC
     def sync(origin)
       syncer = MisskeyEmojiSync.new(origin)
@@ -202,6 +205,10 @@ module Mastodon::CLI
       say("#{plan.unsyncable.size} emoji on #{syncer.domain} cannot be represented here, names must match #{CustomEmoji::SHORTCODE_RE_FRAGMENT} and be at most #{CustomEmoji::MAX_SHORTCODE_SIZE} characters: #{summarize_shortcodes(plan.unsyncable)}", :yellow) if plan.unsyncable.any?
 
       announce(syncer) if options[:announce] || options[:webhook].present?
+
+      # 一部のコピーに失敗した日も、呼び出し側（writersbase-tools）が終了コードで気づけるようにする（#975）。
+      # 報告と告知（下書き・webhook）は成功したぶんだけ出し終えてから落とす。
+      fail_with_message "Failed to copy #{syncer.copy_failures.size} emoji" if syncer.copy_failures.any?
     rescue MisskeyEmojiSync::Error => e
       fail_with_message e.message
     end
