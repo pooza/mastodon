@@ -48,8 +48,8 @@ upstream (tag) → merge/<版>/bshockdon → merge/<版>/curesta
 
 | スキル | 起動 | 中身 |
 | --- | --- | --- |
-| [upstream-merge](../.claude/skills/upstream-merge/SKILL.md) | 明示のみ | 版上げ一式。SAME/FORK トリアージ → 取りこぼし検査 → 版ごとの定例作業（テーマ再同期・タグセットのミラー・用語ポリシー）→ 検証 → CI → 後始末 |
-| [release-verify](../.claude/skills/release-verify/SKILL.md) | 自動 | 6 台へ適用したあとの外形確認。ブランチ・マイグレーション・アセット到達性（#954）・CSP 実効ヘッダ・テーマ CSS の後勝ち |
+| [upstream-merge](../.claude/skills/upstream-merge/SKILL.md) | 明示のみ | 版上げ一式。SAME/FORK トリアージ → 取りこぼし検査 → 版ごとの定例作業（テーマカラー・タグセットのミラー・用語ポリシー）→ 検証 → CI → 後始末 |
+| [release-verify](../.claude/skills/release-verify/SKILL.md) | 自動 | 6 台へ適用したあとの外形確認。ブランチ・マイグレーション・アセット到達性（#954）・CSP 実効ヘッダ・テーマカラーの配信 |
 | [staging-rc](../.claude/skills/staging-rc/SKILL.md) | 明示のみ | RC 期間のステージング適用（`merge/**` への切り替えと戻し） |
 
 起動の線引きは **「外へ書く step が 1 つでもあれば明示のみ」**。`release-verify` は curl と grep だけで終わるので自動でよい。

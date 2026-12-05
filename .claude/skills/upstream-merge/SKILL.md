@@ -35,7 +35,7 @@ upstream (tag) → merge/<版>/bshockdon → merge/<版>/curesta
 
 ## このスキルはブランチを自分で見分ける
 
-同梱スクリプトは `config/themes.yml` の登録テーマでインスタンスを判定する（`bshock`→bshockdon / `cure-*`→curesta / `dai` ほか→delmulin）。⚠⚠ **3 ブランチでこのスキルの中身を分岐させない。**ファイルが同一なら bshockdon→派生のマージで衝突しない。
+同梱スクリプトは `dist/servers/` のブランチ固有の nginx 設定でインスタンスを判定する（`mstdn.b-shock.org.conf`→bshockdon / `precure.ml.conf`→curesta / `mstdn.delmulin.com.conf`→delmulin）。⚠ 4.7 までは `config/themes.yml` の登録テーマで見分けていたが、5.0 で独自テーマが無くなり 3 ブランチとも同じ形になった（#1005）。⚠⚠ **3 ブランチでこのスキルの中身を分岐させない。**ファイルが同一なら bshockdon→派生のマージで衝突しない。
 
 ## 1. 衝突の切り分け（SAME / FORK トリアージ）
 
@@ -69,23 +69,35 @@ upstream (tag) → merge/<版>/bshockdon → merge/<版>/curesta
 | 症状 | 原因 | 対処 |
 | --- | --- | --- |
 | `lib/mastodon/version.rb` が 4.7.6 になる | major/minor は上流、patch だけ旧版が残る混成を自動マージが作る | フォークは version.rb を改変していないので上流版で上書き |
-| テーマ SCSS がビルド不能 | 上流が `styles/mastodon/theme/` → `tokens/` にリネーム。独自エントリポイントは追従しない | §4 の再同期 |
+| テーマ SCSS がビルド不能 | 上流が `styles/mastodon/theme/` → `tokens/` にリネーム。独自エントリポイントは追従しない | 当時はエントリポイントの再同期で対処（5.0 で不要になった。§4） |
 | `Rolldown failed to resolve import "react-overlays/Overlay"` | 上流が react-overlays を依存ごと撤去 | §4 のタグセット移植 |
+
+5.0 で踏んだもの（#996）。⚠⚠ **5.0 は WebUI を作り直した版で、旧 UI の部品に入れた改変は衝突もビルドエラーも出さずに死ぬ**（ファイルは残るが画面に出ない）:
+
+| 症状 | 原因 | 対処 |
+| --- | --- | --- |
+| 投稿メニュー・タグセット・ナビのリンクが画面から消える | 旧 UI の部品（`status_action_bar`・`compose_form.jsx` など）が使われなくなった | 新 UI の部品へ移植（#988・#989・#991）。差し込みは spec/fork がガード（#1030） |
+| 横長のカスタム絵文字が潰れる | 基本の `.emojione` が上流値に戻り、本文・プロフィールは CSS Modules（`*.module.scss`）へ移って改変が届かない | 新しい場所へ改変を当て直す（#1020）。spec/fork がガード |
+| 独自テーマを登録したままだとビルドが落ちる | `config/themes.yml` が `path` + `colors` 形式に変わり、旧テーマの SCSS が上流で消えたファイル（`fonts/syne`）を読む | テーマカラーとして作り直した（#1005、§4） |
+| `/robots.txt` が 404 | 上流が `public/robots.txt` を消して `RobotsController` と管理画面の設定に移した | 設定の流し込みと nginx の location（chubo2 infra-mastodon.md、#1008） |
+| nightly のテーマ検査が落ちる | `themes.yml` の新しい形式を読めなかった | 両方の形式を読むように直した（48cf112eaf） |
+| 自分のブーストが自分のホームに出なくなる | 上流が設定を足し、初期値を新しい挙動にした | 初期値を以前の挙動に戻した（#1027）。**上流が設定を足したら、版上げのたびに `UserSettings` の差分を見る** |
 
 ## 4. 版ごとの定例作業
 
-### テーマエントリポイントの再同期
+### テーマカラー（#1005）
 
-`app/javascript/styles/<テーマ>.scss` は **`application.scss` の全文 + 末尾のテーマブロック**という構造で、上流が application.scss を変えても追従しない。版上げのたびに再同期する:
+5.0 から独自テーマは default テーマの「テーマカラー」。独自 9 色は [tokens/theme/_fork_colors.scss](../../../app/javascript/styles/mastodon/tokens/theme/_fork_colors.scss)（3 ブランチ共通）にあり、上流の `tokens/index.scss` に書き足したのは読み込みの 4 行だけ。
+
+- **`config/themes.yml` が衝突したら上流版を土台に**、各ブランチの独自色を `colors` の先頭に足し直す（先頭がフォールバック先。上流の 5 色は後ろに残す）
+- **上流が 1 色の中身（`base-<色>` の変数の組）を変えたら、独自色にも写す。**独自色は上流の `tokens/theme/_dark.scss`・`_light.scss` の `base-<色>` と同じ変数を並べている:
 
 ```bash
-.claude/skills/upstream-merge/scripts/theme-resync.py          # 確認だけ
-.claude/skills/upstream-merge/scripts/theme-resync.py --write  # 書き戻す
+git diff <前タグ> <新タグ> -- app/javascript/styles/mastodon/tokens/
 ```
 
-対象テーマは `config/themes.yml` から読むので、**登録との不一致はスクリプトが落として知らせる**（片方にしか無いテーマ、ファイルが無いテーマ）。
-
-⚠ 4.7 では併せて `@use 'mastodon/theme/economy'` → `@use 'mastodon/tokens/theme/economy'` のパス修正が必要だった。スクリプトは `mastodon/theme/` の残存も報告する。
+- 配線（読み込み・登録・表示名）は [spec/fork/theme_colors_guard_spec.rb](../../../spec/fork/theme_colors_guard_spec.rb) が見る
+- 4.7 までの「テーマエントリポイントの再同期」（`theme-resync.py`）と、独自テーマの SCSS（bshockdon の `bshock.scss`・共通の `_economy.scss`）は、5.0 で読まれなくなったので消した（#996）。⚠ 派生の `cure-*.scss`・`dai.scss` ほかも同じく読まれていない
 
 ### 実況タグセットのミラー（#905・#989）
 
@@ -132,13 +144,11 @@ bundle exec rspec spec/fork         # ⚠ PostgreSQL 必須
 
 ⚠ `bundle exec rubocop` は **`bundle install` 済みでないと動かない。**上流の版上げで Gemfile.lock が進むと必ず失敗するので、マージ直後は入れ直す。
 
-ビルド後、テーマが実際に効いているかを生成 CSS で確認する（後勝ちの上書きなので**最後の値**を見る）:
+ビルド後、独自色が CSS に入っているかを確かめる:
 
 ```bash
-grep -o '\-\-color-grey-100:[^;]*' public/packs/assets/themes/<テーマ>-*.css | tail -1
+grep -o '\[data-theme-color=[^]]*\]' public/packs/assets/themes/default-*.css | sort -u   # 独自 9 色と上流の lime / pink / orange / cyan
 ```
-
-default テーマと同じ値なら適用されていない。
 
 **6 台へ適用したあとの外形確認は [release-verify](../release-verify/SKILL.md) へ。**
 
