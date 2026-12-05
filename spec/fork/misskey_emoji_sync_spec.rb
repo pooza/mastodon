@@ -227,6 +227,30 @@ RSpec.describe MisskeyEmojiSync do
           .to output_results('Copied 0, recategorized 1, removed 1 empty categories')
           .and change { emoji.reload.category.name }.from('Stale').to('Greetings')
       end
+
+      # writersbase-tools は終了コードで成否を見るので、一部の失敗でも 0 で終わらないこと（#975）。
+      # ただし成功したぶんの報告と告知は、落ちる前に出し終えている
+      context 'when copying one emoji fails' do
+        let(:options) { { dry_run: false, announce: true } }
+        let(:origin_emojis) { [{ name: 'kept', category: 'Greetings' }, { name: 'fresh', category: 'Greetings' }, { name: 'broken', category: 'Greetings' }] }
+
+        before do
+          Fabricate(:custom_emoji, shortcode: 'fresh', domain: 'misskey.example')
+          Fabricate(:custom_emoji, shortcode: 'broken', domain: 'misskey.example')
+          allow(MisskeyEmojiSync).to receive(:new).and_wrap_original do |original, *args|
+            original.call(*args).tap do |syncer|
+              broken = syncer.plan.copy.find { |candidate| candidate.shortcode == 'broken' }
+              allow(broken).to receive(:copy!).and_raise(ActiveRecord::RecordInvalid.new(CustomEmoji.new.tap(&:validate)))
+            end
+          end
+        end
+
+        it 'announces what was copied and then fails' do
+          expect { expect { subject }.to raise_error(Thor::Error, 'Failed to copy 1 emoji') }
+            .to output_results('Failed to copy broken', '--- announcement ---', ':fresh:')
+            .and not_output_results(':broken:')
+        end
+      end
     end
 
     # 128 文字超の名前は正規表現のほうは満たすので、字面だけでは弾かれた理由が分からない
