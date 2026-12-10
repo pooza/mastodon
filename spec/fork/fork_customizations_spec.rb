@@ -393,5 +393,13 @@ RSpec.describe 'Fork customization guard: 幅広のカスタム絵文字 (#1020)
     source = Rails.root.join('app', 'javascript', 'styles', 'mastodon', 'emoji_picker.scss').read
     expect(source).to match(/\.emoji-mart-emoji-custom img \{[^}]*width: auto !important;/)
   end
+
+  # お知らせのリアクションの欄（#1029）。上流は 16×16 の枠に固定する。
+  it 'お知らせのリアクションの絵文字が幅を固定していない' do
+    source = Rails.root.join('app', 'javascript', 'styles', 'mastodon', 'components.scss').read
+    block = source[/&__emoji \{([^{}]*)img \{([^{}]*)\}/m]
+    expect(block).to_not be_nil
+    expect(block).to match(/^\s*width: auto;[^{]*img \{[^}]*width: auto;/m)
+  end
 end
 # rubocop:enable RSpec/DescribeClass, RSpec/MultipleDescribes
