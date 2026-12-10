@@ -23,9 +23,9 @@ git fetch upstream
 
 状態: **確定** = ja の訳が付いた / **続投中** = 新しい呼び名に ja の訳がまだ無く、4.7 の ja を使い続けている / **不変** = 5.0 でも同じ
 
-## 5.0（基準: v5.0.0 stable と upstream/main 230877f623・2026-12-05 確認）
+## 5.0（基準: v5.0.0 stable と upstream/main 230877f623・2026-12-05 確認、v5.0.1 で再確認・2026-12-11）
 
-「5.0 の ja」に「main」とあるのは、v5.0.0 では未訳で、upstream main（Crowdin）にだけ訳があるもの。次の 5.0.x で入る見込み。
+「5.0 の ja」に「main」とあるのは、v5.0.0 では未訳で、upstream main（Crowdin）にだけ訳があったもの。**5.0.1 でいずれも同じ訳で入った**（訳語の変化なし）。
 
 | 機能 | 4.7 の ja | 4.7 のキー・en | 5.0 のキー・en | 5.0 の ja | 状態 |
 |---|---|---|---|---|---|
@@ -46,6 +46,7 @@ git fetch upstream
 | 非公開の返信（公開範囲） | 非公開の返信 | `privacy.direct.short` Private mention | `privacy.message.short` Private | — | 続投中 |
 | ブースト | ブースト | `status.reblog` Boost | `status.reblog` Boost | ブースト | 不変 |
 | リアルタイムフィード | リアルタイムフィード | `column.firehose` Live feeds | `column.firehose` Live feeds | リアルタイムフィード | 不変 |
+| ホーム | ホーム | `column.home` Home | `column.home` Home（WebUI）/ 設定の項目名だけ main feed（`simple_form.labels.defaults.setting_display_own_boosts`・`setting_display_own_posts`） | ホーム / 設定の 2 項目だけメインフィード（5.0.1） | 不変 |
 
 - ⚠ **公開範囲の名前は 3 つとも未訳。**投稿画面の公開範囲の選択肢は 5.0 の新キーで、ja では英語が出る。
   `privacy.*.short`（4.7 の訳が残っている旧キー）は 4.7 と同じ「公開・ひかえめな公開・フォロワー・非公開の返信」
@@ -56,6 +57,10 @@ git fetch upstream
   `column.this_server` は 3 インスタンスとも「このコミュニティ」（2026-11-27・
   [terminology_guard_spec.rb](../spec/fork/terminology_guard_spec.rb) がガード）。
   ローカルタイムラインの中身がデフォルトのハッシュタグの列なので「このサーバー」と合わないため
+- **フォークでの上書き（続き）**: 自分のブースト・投稿の表示設定は「〜をホームに表示する」のまま（2026-12-11）。
+  上流の ja で「メインフィード」が出るのはこの 2 キーだけで、カラム名など WebUI は「ホーム」なので揃えた。
+  [user_settings_display_own_boosts_spec.rb](../spec/fork/user_settings_display_own_boosts_spec.rb) がガード。
+  上流の ja が「ホーム」全体を改めたら見直す。capsicum へは 2026-12-11 に共有済み（モロヘイヤは影響なし）
 - curesta の「投稿 → キュア！」「ブースト → リキュア！」は 5.0 の新しい訳（「投稿を保存」「いいねした投稿」など）にも掛かる
 - 経過: beta.1 では新キーの ja が 0 件。beta.2 で一部に訳が付いた（「すきした投稿」など）が RC で変わったため、
   RC で訳が固まるまで状態を据え置いた（2026-11-20 判断）。stable は rc.2 と同じ訳だった
