@@ -48,8 +48,8 @@ upstream (tag) → merge/<版>/bshockdon → merge/<版>/curesta
 
 | スキル | 起動 | 中身 |
 | --- | --- | --- |
-| [upstream-merge](../.claude/skills/upstream-merge/SKILL.md) | 明示のみ | 版上げ一式。SAME/FORK トリアージ → 取りこぼし検査 → 版ごとの定例作業（テーマ再同期・タグセットのミラー・用語ポリシー）→ 検証 → CI → 後始末 |
-| [release-verify](../.claude/skills/release-verify/SKILL.md) | 自動 | 6 台へ適用したあとの外形確認。ブランチ・マイグレーション・アセット到達性（#954）・CSP 実効ヘッダ・テーマ CSS の後勝ち |
+| [upstream-merge](../.claude/skills/upstream-merge/SKILL.md) | 明示のみ | 版上げ一式。SAME/FORK トリアージ → 取りこぼし検査 → 版ごとの定例作業（テーマカラー・タグセットのミラー・用語ポリシー）→ 検証 → CI → 後始末 |
+| [release-verify](../.claude/skills/release-verify/SKILL.md) | 自動 | 6 台へ適用したあとの外形確認。ブランチ・マイグレーション・アセット到達性（#954）・CSP 実効ヘッダ・テーマカラーの配信 |
 | [staging-rc](../.claude/skills/staging-rc/SKILL.md) | 明示のみ | RC 期間のステージング適用（`merge/**` への切り替えと戻し） |
 
 起動の線引きは **「外へ書く step が 1 つでもあれば明示のみ」**。`release-verify` は curl と grep だけで終わるので自動でよい。
@@ -87,6 +87,9 @@ upstream (tag) → merge/<版>/bshockdon → merge/<版>/curesta
   ⚠ **上流の版上げで Crowdin の ja が入れ替わると静かに戻る**ので、手で直すのは
   [upstream-merge スキル](../.claude/skills/upstream-merge/SKILL.md)、落とすのはここ、という分担。
   大文字化の禁止（#906）は CSS 側の規則なので stylelint が見る
+- **新 UI へ移植した改変（#1030）** — [spec/fork/new_ui_fork_guard_spec.rb](../spec/fork/new_ui_fork_guard_spec.rb)。
+  投稿メニューの「削除してタグづけ」と「編集」の非表示（#988）、投稿欄の実況タグセット（#989）、
+  ナビの links.json の区画（#991）。どれも本家のファイルへの差し込みが数行だけで、消えても項目が 1 つ減るだけ
 - **上流の用語の台帳（#1004）** — [docs/terminology.md](terminology.md)。ガードではなく記録。
   上流が機能を何と呼んでいるか（5.0 のリスト → Custom Feeds など）を版ごとに追い、
   capsicum・モロヘイヤへ issue で知らせる起点にする
@@ -112,7 +115,7 @@ upstream (tag) → merge/<版>/bshockdon → merge/<版>/curesta
 | アナモルフィック動画の SAR 対応（#923） | サムネ・プレーヤー枠の縦伸び修正 | **守る**（同上） |
 | Rack::Attack の safelist（localhost / `MY_NETWORKS`） | **モロヘイヤが同一ホストから叩くため。**本体のレートリミットに引っかからないようにする意図的な緩和 | **守る** |
 | プール既定値 20（puma / sidekiq / DB / Redis / streaming） | 性能調整。**5 系統すべて 20 で揃える**（かつて puma と Redis だけ 40 でずれていた）。⚠ `.env.production` に `MAX_THREADS` が無い環境では**この既定値がそのまま効く**（dev25 の puma 起動ログが `Max threads: 20` で確認済み） | 守る。ずれを見たら揃える |
-| スタートメニューの Ajax 拡張（[navigation_panel](../app/javascript/mastodon/features/navigation_panel/index.tsx)） | `/links.json` を読んでメニュー項目を足す | **守る** |
+| スタートメニューの Ajax 拡張（[fork_links.tsx](../app/javascript/mastodon/features/navigation_panel/fork_links.tsx)、本家の `index.tsx` へは 1 行の差し込み） | `/links.json` を読んでメニュー項目を足す | **守る**（spec/fork がガード #1030） |
 | Google Fonts（Material Symbols、[application.html.haml](../app/views/layouts/application.html.haml)） | 上記メニューのアイコン。`links.json` の `icon` はリガチャ名で、**このフォントが無いと文字列がそのまま出る**。⚠ **症状は WebUI にしか出ない**ため、クライアント経由の利用者にも管理者にも見えない | **守る**（CSP のフォントホスト追加とセット。spec/fork がガード #954） |
 | 「タグ付け」メニュー・タグセット・エピソードブラウザ導線 | モロヘイヤ連携（→ 前節） | **守る** |
 | 管理画面のソフトウェア一覧にモロヘイヤの版を追加 | 運用の見通し | 守る |
@@ -159,10 +162,10 @@ upstream (tag) → merge/<版>/bshockdon → merge/<版>/curesta
 
 | 箇所 | 内容 |
 | --- | --- |
-| [tagset_dropdown.tsx](../app/javascript/mastodon/features/compose/components/tagset_dropdown.tsx) | `/mulukhiya/api/program` から番組表を取得して実況タグセットを構成 |
+| [tagset.tsx](../app/javascript/mastodon/features/compose/components/tagset.tsx) | `/mulukhiya/api/program` から番組表を取得して実況タグセットを構成。投稿欄（`features/compose/form.tsx`）に配置 |
 | [reducers/compose.js](../app/javascript/mastodon/reducers/compose.js) | タグセット適用・`/mulukhiya/app/episode`（エピソードブラウザ）起動 |
-| status action bar | 「タグ付け」メニュー → `/mulukhiya/app/status/<id>` を別窓で開く |
-| [navigation_panel](../app/javascript/mastodon/features/navigation_panel/index.tsx) | モロヘイヤへの導線 |
+| [components/status/hooks.ts](../app/javascript/mastodon/components/status/hooks.ts) | 自分の投稿のメニューで「編集」を外し、「削除してタグづけ」→ `/mulukhiya/app/status/<id>` を別窓で開く |
+| [fork_links.tsx](../app/javascript/mastodon/features/navigation_panel/fork_links.tsx) | モロヘイヤへの導線（`public/links.json`） |
 | [software_versions_dimension.rb](../app/lib/admin/metrics/dimension/software_versions_dimension.rb) | 管理画面のソフトウェア一覧に `/mulukhiya/api/about` の版を追加 |
 | streaming の DEFAULT_TAG 読み替え（#925） | ローカル TL を DEFAULT_TAG のハッシュタグストリームへ。REST 側は nginx の 302 |
 
@@ -191,7 +194,7 @@ upstream (tag) → merge/<版>/bshockdon → merge/<版>/curesta
 | クライアント | 実装 | 備考 |
 | --- | --- | --- |
 | [pooza/capsicum](https://github.com/pooza/capsicum) | `compose_screen.dart` の `_programSublabel`、書式は `program_schedule_display.dart` | ⚠ **先行して入ることが多い** |
-| このフォーク | [tagset_dropdown.tsx](../app/javascript/mastodon/features/compose/components/tagset_dropdown.tsx)、書式は [program_schedule.ts](../app/javascript/mastodon/features/compose/util/program_schedule.ts) | |
+| このフォーク | [tagset.tsx](../app/javascript/mastodon/features/compose/components/tagset.tsx)、書式は [program_schedule.ts](../app/javascript/mastodon/features/compose/util/program_schedule.ts) | |
 | [pooza/misskey](https://github.com/pooza/misskey)（`daisskey`） | `WidgetTagset.vue`、書式は `utility/program-schedule.ts` | |
 
 ⚠⚠ **番組表の見せ方を変えるときは 3 つ揃える。**利用者は同じ番組表を複数のクライアントで見比べる
@@ -219,7 +222,7 @@ upstream (tag) → merge/<版>/bshockdon → merge/<版>/curesta
   | クライアント | 表示ラベル | 投稿に載るタグ |
   | --- | --- | --- |
   | capsicum | `air` 無条件（`compose_screen.dart:4713`） | `air` 無条件（同 `:2451`） |
-  | このフォーク | `air` 無条件（[tagset_dropdown.tsx:107](../app/javascript/mastodon/features/compose/components/tagset_dropdown.tsx)） | `air` 無条件（[compose.js:437](../app/javascript/mastodon/reducers/compose.js)） |
+  | このフォーク | `air` 無条件（[tagset.tsx:113](../app/javascript/mastodon/features/compose/components/tagset.tsx)） | `air` 無条件（[compose.js:476](../app/javascript/mastodon/reducers/compose.js)） |
   | ダイスキー | 🔴 **`livecure` が真のときだけ**（`WidgetTagset.vue:106-109`） | `air` 無条件（同 `:186`） |
 
   ⚠ **ダイスキーは内部でも食い違っている。**`air: true, livecure: false` の枠では

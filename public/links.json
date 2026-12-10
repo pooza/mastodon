@@ -32,7 +32,6 @@
       {"href": "/mulukhiya/app/status", "body": "投稿", "icon": "edit"},
       {"href": "/mulukhiya/app/hashtag", "body": "ハッシュタグ", "icon": "tag"},
       {"href": "/mulukhiya/app/episode", "body": "エピソードブラウザ", "icon": "movie"},
-      {"href": "/mulukhiya/app/api", "body": "API", "icon": "api"},
       {"href": "/mulukhiya/app/config", "body": "設定", "icon": "settings"}
     ]
   },

@@ -23,10 +23,11 @@ import { useAppDispatch, useAppSelector } from '@/mastodon/store';
 
 import { localDayKey, programScheduleLabel } from '../util/program_schedule';
 
-// 実況タグセット（#905）の新 UI 版（#989）。旧 UI の
-// `components/tagset_dropdown.tsx` は `language_dropdown.tsx` のミラーだったが、
+// 実況タグセット（#905）の新 UI 版（#989）。4.7 までの旧 UI 版
+// `tagset_dropdown.tsx` は `language_dropdown.tsx` のミラーだった（#1030 で撤去）。
 // 新 UI では `components/language.tsx` の `LanguageButton` と同じ並びに置き、
 // 一覧は設定メニュー（`components/settings.tsx`）と同じ `Menu` 部品で組む。
+// 版上げで `language.tsx` やメニュー部品が変わったら、同じ変更をここにも写す。
 
 const messages = defineMessages({
   empty_short: { id: 'tagset.empty.short', defaultMessage: 'Empty' },
