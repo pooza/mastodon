@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react';
 
 import { Callout } from '@/mastodon/components/callout/redesign';
+import { AnnualReportNavItem } from '@/mastodon/features/annual_report/nav_item';
 import { FOCUS_TARGET } from '@/mastodon/components/navigation_focus_target';
 import { useScrollSensor } from '@/mastodon/hooks/useScrollSensor';
 import { useIdentity } from '@/mastodon/identity_context';
@@ -168,6 +169,7 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
                 />
               </NavigationLink>
             )}
+            <AnnualReportNavItem />
 
             <ListSection
               id='custom-feeds'

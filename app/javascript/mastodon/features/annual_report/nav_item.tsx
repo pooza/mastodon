@@ -3,27 +3,19 @@ import type { FC } from 'react';
 
 import { FormattedMessage } from 'react-intl';
 
-import classNames from 'classnames';
+import { PlanetIcon } from '@phosphor-icons/react';
 
-import IconPlanet from '@/images/icons/icon_planet.svg?react';
 import { openModal } from '@/mastodon/actions/modal';
-import { Icon } from '@/mastodon/components/icon';
-import {
-  createAppSelector,
-  useAppDispatch,
-  useAppSelector,
-} from '@/mastodon/store';
+import { Badge } from '@/mastodon/components/badge';
+import { NavigationLink } from '@/mastodon/features/navigation_panel/navigation_link';
+import { useAppDispatch, useAppSelector } from '@/mastodon/store';
 
-import classes from './index.module.scss';
-
-const selectReportModalOpen = createAppSelector(
-  [(state) => state.modal.getIn(['stack', 0, 'modalType'])],
-  (modalType) => modalType === 'ANNUAL_REPORT',
-);
-
+// フォーク改変（#1038）: 上流は旧ナビの削除（#41635）でこの部品を新ナビへ移しておらず、
+// Wrapstodon の入口がホームのお知らせ枠（一度開くと二度と出ない）だけになっていた。
+// 新ナビの `NavigationLink` で描き直し、ナビ（navigation_panel/index.tsx）に置く。
+// 表示条件（期間中・作れる条件を満たす人だけ）は上流の部品のまま。
 export const AnnualReportNavItem: FC = () => {
   const { state, year } = useAppSelector((state) => state.annualReport);
-  const active = useAppSelector(selectReportModalOpen);
 
   const dispatch = useAppDispatch();
   const handleClick = useCallback(() => {
@@ -35,19 +27,17 @@ export const AnnualReportNavItem: FC = () => {
   }
 
   return (
-    <button
-      type='button'
-      className={classNames('column-link column-link--transparent', { active })}
-      onClick={handleClick}
-    >
-      <Icon icon={IconPlanet} id='wrapstodon-planet' width='24' height='24' />
-      <span>Wrapstodon {year}</span>
-      <span className={classNames('column-link__badge', classes.navItemBadge)}>
-        <FormattedMessage
-          id='annual_report.nav_item.badge'
-          defaultMessage='New'
-        />
-      </span>
-    </button>
+    <NavigationLink as='button' icon={PlanetIcon} onClick={handleClick}>
+      Wrapstodon {year}{' '}
+      <Badge
+        variant='accent'
+        label={
+          <FormattedMessage
+            id='annual_report.nav_item.badge'
+            defaultMessage='New'
+          />
+        }
+      />
+    </NavigationLink>
   );
 };

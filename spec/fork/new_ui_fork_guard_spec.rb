@@ -55,4 +55,18 @@ RSpec.describe '新 UI へ移植したフォーク改変のガード (#1030)' do
       expect(fork_links).to include('/links.json')
     end
   end
+
+  describe 'Wrapstodon のナビ項目（#1038）' do
+    it 'ナビ（features/navigation_panel/index.tsx）に Wrapstodon の項目を置いている' do
+      nav = source('features', 'navigation_panel', 'index.tsx')
+      expect(nav).to include("import { AnnualReportNavItem } from '@/mastodon/features/annual_report/nav_item';")
+      expect(nav).to include('<AnnualReportNavItem />')
+    end
+
+    it '項目が新ナビの NavigationLink で描かれ、年間まとめのモーダルを開く' do
+      nav_item = source('features', 'annual_report', 'nav_item.tsx')
+      expect(nav_item).to include('<NavigationLink')
+      expect(nav_item).to include("modalType: 'ANNUAL_REPORT'")
+    end
+  end
 end
