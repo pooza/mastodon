@@ -13,7 +13,6 @@ import {
 } from '@phosphor-icons/react';
 
 import { Callout } from '@/mastodon/components/callout/redesign';
-import { AnnualReportNavItem } from '@/mastodon/features/annual_report/nav_item';
 import { FOCUS_TARGET } from '@/mastodon/components/navigation_focus_target';
 import { useScrollSensor } from '@/mastodon/hooks/useScrollSensor';
 import { useIdentity } from '@/mastodon/identity_context';
@@ -169,7 +168,6 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
                 />
               </NavigationLink>
             )}
-            <AnnualReportNavItem />
 
             <ListSection
               id='custom-feeds'
@@ -225,23 +223,9 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
 
             <ForkLinkSections />
 
-            {isAdmin && (
-              <NavigationLink
-                withDivider
-                as='a'
-                href='/admin/dashboard'
-                icon={GavelIcon}
-              >
-                <FormattedMessage
-                  id='navigation_bar.administration'
-                  defaultMessage='Administration'
-                />
-              </NavigationLink>
-            )}
-
             {isManager && (
               <NavigationLink
-                withDivider={!isAdmin}
+                withDivider
                 as='a'
                 href='/admin/reports'
                 icon={ShieldStarIcon}
@@ -249,6 +233,20 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
                 <FormattedMessage
                   id='navigation_bar.moderation'
                   defaultMessage='Moderation'
+                />
+              </NavigationLink>
+            )}
+
+            {isAdmin && (
+              <NavigationLink
+                withDivider={!isManager}
+                as='a'
+                href='/admin/dashboard'
+                icon={GavelIcon}
+              >
+                <FormattedMessage
+                  id='navigation_bar.administration'
+                  defaultMessage='Administration'
                 />
               </NavigationLink>
             )}
