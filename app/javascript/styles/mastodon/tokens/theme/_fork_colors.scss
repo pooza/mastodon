@@ -129,7 +129,8 @@
 }
 
 @mixin dark {
-  &[data-theme-color='bshock'] {
+  &[data-theme-color='bshock'],
+  [data-theme-color='bshock'] & {
     --base-color-bg: var(--color-bshock-900);
     --base-color-bg-desktop: var(--color-bshock-950);
     --base-color-fg: var(--color-grey-100);
@@ -144,7 +145,8 @@
     }
   }
 
-  &[data-theme-color='cure-lime'] {
+  &[data-theme-color='cure-lime'],
+  [data-theme-color='cure-lime'] & {
     --base-color-bg: var(--color-cure-lime-900);
     --base-color-bg-desktop: var(--color-cure-lime-950);
     --base-color-fg: var(--color-grey-100);
@@ -159,7 +161,8 @@
     }
   }
 
-  &[data-theme-color='cure-orange'] {
+  &[data-theme-color='cure-orange'],
+  [data-theme-color='cure-orange'] & {
     --base-color-bg: var(--color-cure-orange-900);
     --base-color-bg-desktop: var(--color-cure-orange-950);
     --base-color-fg: var(--color-grey-100);
@@ -174,7 +177,8 @@
     }
   }
 
-  &[data-theme-color='daidai-orange'] {
+  &[data-theme-color='daidai-orange'],
+  [data-theme-color='daidai-orange'] & {
     --base-color-bg: var(--color-daidai-orange-900);
     --base-color-bg-desktop: var(--color-daidai-orange-950);
     --base-color-fg: var(--color-grey-100);
@@ -189,7 +193,8 @@
     }
   }
 
-  &[data-theme-color='dai'] {
+  &[data-theme-color='dai'],
+  [data-theme-color='dai'] & {
     --base-color-bg: var(--color-dai-900);
     --base-color-bg-desktop: var(--color-dai-950);
     --base-color-fg: var(--color-grey-100);
@@ -204,7 +209,8 @@
     }
   }
 
-  &[data-theme-color='popp'] {
+  &[data-theme-color='popp'],
+  [data-theme-color='popp'] & {
     --base-color-bg: var(--color-popp-900);
     --base-color-bg-desktop: var(--color-popp-950);
     --base-color-fg: var(--color-grey-100);
@@ -219,7 +225,8 @@
     }
   }
 
-  &[data-theme-color='maam'] {
+  &[data-theme-color='maam'],
+  [data-theme-color='maam'] & {
     --base-color-bg: var(--color-maam-900);
     --base-color-bg-desktop: var(--color-maam-950);
     --base-color-fg: var(--color-grey-100);
@@ -234,7 +241,8 @@
     }
   }
 
-  &[data-theme-color='hyunckel'] {
+  &[data-theme-color='hyunckel'],
+  [data-theme-color='hyunckel'] & {
     --base-color-bg: var(--color-hyunckel-900);
     --base-color-bg-desktop: var(--color-hyunckel-950);
     --base-color-fg: var(--color-grey-100);
@@ -249,7 +257,8 @@
     }
   }
 
-  &[data-theme-color='leona'] {
+  &[data-theme-color='leona'],
+  [data-theme-color='leona'] & {
     --base-color-bg: var(--color-leona-900);
     --base-color-bg-desktop: var(--color-leona-950);
     --base-color-fg: var(--color-grey-100);
@@ -266,7 +275,8 @@
 }
 
 @mixin light {
-  &[data-theme-color='bshock'] {
+  &[data-theme-color='bshock'],
+  [data-theme-color='bshock'] & {
     --base-color-bg: var(--color-white);
     --base-color-bg-desktop: var(--color-bshock-50);
     --base-color-fg: var(--color-grey-900);
@@ -281,7 +291,8 @@
     }
   }
 
-  &[data-theme-color='cure-lime'] {
+  &[data-theme-color='cure-lime'],
+  [data-theme-color='cure-lime'] & {
     --base-color-bg: var(--color-white);
     --base-color-bg-desktop: var(--color-cure-lime-50);
     --base-color-fg: var(--color-grey-900);
@@ -296,7 +307,8 @@
     }
   }
 
-  &[data-theme-color='cure-orange'] {
+  &[data-theme-color='cure-orange'],
+  [data-theme-color='cure-orange'] & {
     --base-color-bg: var(--color-white);
     --base-color-bg-desktop: var(--color-cure-orange-50);
     --base-color-fg: var(--color-grey-900);
@@ -311,7 +323,8 @@
     }
   }
 
-  &[data-theme-color='daidai-orange'] {
+  &[data-theme-color='daidai-orange'],
+  [data-theme-color='daidai-orange'] & {
     --base-color-bg: var(--color-white);
     --base-color-bg-desktop: var(--color-daidai-orange-50);
     --base-color-fg: var(--color-grey-900);
@@ -326,7 +339,8 @@
     }
   }
 
-  &[data-theme-color='dai'] {
+  &[data-theme-color='dai'],
+  [data-theme-color='dai'] & {
     --base-color-bg: var(--color-white);
     --base-color-bg-desktop: var(--color-dai-50);
     --base-color-fg: var(--color-grey-900);
@@ -341,7 +355,8 @@
     }
   }
 
-  &[data-theme-color='popp'] {
+  &[data-theme-color='popp'],
+  [data-theme-color='popp'] & {
     --base-color-bg: var(--color-white);
     --base-color-bg-desktop: var(--color-popp-50);
     --base-color-fg: var(--color-grey-900);
@@ -356,7 +371,8 @@
     }
   }
 
-  &[data-theme-color='maam'] {
+  &[data-theme-color='maam'],
+  [data-theme-color='maam'] & {
     --base-color-bg: var(--color-white);
     --base-color-bg-desktop: var(--color-maam-50);
     --base-color-fg: var(--color-grey-900);
@@ -371,7 +387,8 @@
     }
   }
 
-  &[data-theme-color='hyunckel'] {
+  &[data-theme-color='hyunckel'],
+  [data-theme-color='hyunckel'] & {
     --base-color-bg: var(--color-white);
     --base-color-bg-desktop: var(--color-hyunckel-50);
     --base-color-fg: var(--color-grey-900);
@@ -386,7 +403,8 @@
     }
   }
 
-  &[data-theme-color='leona'] {
+  &[data-theme-color='leona'],
+  [data-theme-color='leona'] & {
     --base-color-bg: var(--color-white);
     --base-color-bg-desktop: var(--color-leona-50);
     --base-color-fg: var(--color-grey-900);
