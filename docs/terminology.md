@@ -31,7 +31,7 @@ git fetch upstream
 |---|---|---|---|---|---|
 | リスト | リスト | `column.lists` Lists | `column.custom_feeds` Custom Feeds / `account.menu.add_to_feed` Add to custom feed… / `tabs_bar.create_custom_feed` Create Feed | カスタムフィード / カスタムフィードに追加… / フィードの作成 | 確定 |
 | 非公開の返信 | 非公開の返信 | `column.direct` Private mentions | `tab_bar.messages` Messages | メッセージ | 確定 |
-| お気に入り | お気に入り | `status.favourite` Favorite | `status.like` Like / `navigation_bar.liked_posts` Liked Posts / `notification.like` | いいね / いいねした投稿 / {name}さんがあなたの投稿をいいねしました | 確定 |
+| お気に入り | お気に入り | `status.favourite` Favorite | `status.like` Like / `navigation_bar.liked_posts` Liked Posts / `notification.like` | いいね / いいねした投稿 / {name}さんがいいねしました（5.0.4 で「あなたの投稿を」が落ちた） | 確定 |
 | ブックマーク | ブックマーク | `status.bookmark` Bookmark | `status.save` Save post / `column.saved_posts` Saved Posts | 投稿を保存 / 保存した投稿 | 確定 |
 | 代替テキスト | 代替テキスト | `alt_text_badge.title` Alt text | `alt_text_badge.title` Image description（同じキーで原文だけ変更） | 画像の説明 | 確定 |
 | ログアウト | ログアウト | `confirmations.logout.confirm` Log out | `navigation_bar.sign_out` Sign Out / `confirmations.logout.confirm` Sign out | サインアウト | 確定 |
@@ -42,12 +42,12 @@ git fetch upstream
 | ブロックしたユーザー | ブロックしたユーザー | `navigation_bar.blocks` Blocked users | `navigation_bar.blocked` Blocked / `column.blocked_accounts` Blocked Accounts | ブロック中 / ブロック中のアカウント（main） | 確定 |
 | ミュートしたユーザー | ミュートしたユーザー | `navigation_bar.mutes` Muted users | `navigation_bar.muted` Muted / `column.muted_accounts` Muted Accounts | ミュート中 / ミュート中のアカウント（main） | 確定 |
 | ひかえめな公開（公開範囲） | ひかえめな公開 | `privacy.unlisted.short` Quiet public | `compose.privacy.unlisted` Public, hidden from search | — | 続投中 |
-| フォロワー（公開範囲） | フォロワー | `privacy.private.short` Followers | `compose.privacy.followers` Followers (+ mentions) | — | 続投中 |
+| フォロワー（公開範囲） | フォロワー | `privacy.private.short` Followers | `compose.privacy.followers` Followers (+ mentions) | フォロワー (+メンション先)（5.0.4） | 確定 |
 | 非公開の返信（公開範囲） | 非公開の返信 | `privacy.direct.short` Private mention | `privacy.message.short` Private | — | 続投中 |
 | ブースト | ブースト | `status.reblog` Boost | `status.reblog` Boost | ブースト | 不変 |
 | リアルタイムフィード | リアルタイムフィード | `column.firehose` Live feeds | `column.firehose` Live feeds | リアルタイムフィード | 不変 |
 
-- ⚠ **公開範囲の名前は 3 つとも未訳。**投稿画面の公開範囲の選択肢は 5.0 の新キーで、ja では英語が出る。
+- ⚠ **公開範囲の名前は「ひかえめな公開」「非公開の返信」の 2 つが未訳**（「フォロワー」は 5.0.4 で訳が付いた）。投稿画面の公開範囲の選択肢は 5.0 の新キーで、未訳のものは ja でも英語が出る。
   `privacy.*.short`（4.7 の訳が残っている旧キー）は 4.7 と同じ「公開・ひかえめな公開・フォロワー・非公開の返信」
 - ⚠ 5.0 でも旧キー（`column.lists` など）は ja.json に残っている。旧 UI の部品が残っているだけで、
   新 UI の画面に出るのは右側のキー。「5.0 の ja に旧キーの訳がある」ことを確定と読まない
