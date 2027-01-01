@@ -139,6 +139,10 @@ module Mastodon::CLI
     ANNOUNCEMENT_LEAD = '新しい絵文字が増えました。'
     ANNOUNCEMENT_CATEGORY_NOTE = 'カテゴリを整理しました。'
 
+    # 告知を中継するモロヘイヤは、末尾に空行と既定のタグ（#delmulin など）を足す。
+    # その分を空けておかないと、上限まで詰めた告知が投稿の時点で拒否される
+    ANNOUNCEMENT_TAG_RESERVE = 100
+
     # ⚠ 投稿が失敗しても同期は失敗扱いにしないので、**URL の組み立てで落ちる経路まで**
     # ここで捕まえる。Request.new は不正な URL で Addressable::URI::InvalidURIError、
     # hidden service で Mastodon::HostValidationError を投げ、どちらも接続エラーではない
@@ -293,7 +297,7 @@ module Mastodon::CLI
 
       return moved.positive? ? [ANNOUNCEMENT_CATEGORY_NOTE] : [] if copied.empty?
 
-      budget = StatusLengthValidator::MAX_CHARS - ANNOUNCEMENT_LEAD.length - 1
+      budget = StatusLengthValidator::MAX_CHARS - ANNOUNCEMENT_TAG_RESERVE - ANNOUNCEMENT_LEAD.length - 1
       budget -= ANNOUNCEMENT_CATEGORY_NOTE.length + 2 if moved.positive?
 
       drafts = chunk_shortcodes(copied, budget).map { |chunk| "#{ANNOUNCEMENT_LEAD}\n#{chunk}" }
