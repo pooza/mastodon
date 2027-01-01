@@ -321,11 +321,12 @@ RSpec.describe MisskeyEmojiSync do
           expect { subject }.to output_results('--- announcement 1/2 ---', '--- announcement 2/2 ---')
         end
 
-        it 'keeps every piece within the status limit' do
+        # モロヘイヤが末尾にタグを足すので、上限ちょうどまで詰めると投稿が拒否される
+        it 'keeps every piece within the status limit with room for appended tags' do
           drafts = capture_announcement_drafts
 
           expect(drafts).to_not be_empty
-          expect(drafts.map(&:length)).to all(be <= StatusLengthValidator::MAX_CHARS)
+          expect(drafts.map(&:length)).to all(be <= StatusLengthValidator::MAX_CHARS - 100)
         end
       end
     end
